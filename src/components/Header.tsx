@@ -3,7 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { FiShoppingCart, FiSearch, FiMenu, FiX, FiChevronDown } from "react-icons/fi";
+import { usePathname } from "next/navigation";
+import {
+  FiShoppingCart, FiSearch, FiMenu, FiX, FiChevronDown,
+  FiUser, FiPhone, FiMapPin, FiChevronRight
+} from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
 
 interface Category {
@@ -20,14 +24,22 @@ export default function Header() {
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   const { totalItems } = useCart();
   const megaMenuRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     fetch("/api/categories")
       .then((res) => res.json())
-      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .then((data) => setCategories(Array.isArray(data) ? data : data.categories || []))
       .catch(() => setCategories([]));
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
@@ -40,6 +52,8 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+
   const parentCategories = categories.filter((c) => !c.parent);
   const getChildren = (parentId: string) => categories.filter((c) => c.parent === parentId);
 
@@ -50,125 +64,165 @@ export default function Header() {
     }
   };
 
+  const navLinks = [
+    { href: "/", label: "Home" },
+    { href: "/shop", label: "Shop" },
+    { href: "/new-arrivals", label: "New Arrivals" },
+    { href: "/blog", label: "Blog" },
+    { href: "/about", label: "About" },
+    { href: "/contact", label: "Contact" },
+  ];
+
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm">
+    <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "shadow-lg" : ""}`}>
       {/* Top Bar */}
-      <div className="bg-dark text-white text-xs py-2">
-        <div className="container mx-auto px-4 flex justify-between items-center">
-          <span>Free shipping on orders over $50</span>
-          <div className="flex gap-4">
-            <Link href="/order-tracking" className="hover:text-secondary transition">Track Order</Link>
-            <Link href="/contact" className="hover:text-secondary transition">Help</Link>
+      <div className="bg-dark text-white/80 text-xs">
+        <div className="container mx-auto px-4 flex justify-between items-center h-9">
+          <div className="hidden sm:flex items-center gap-4">
+            <span className="flex items-center gap-1.5">
+              <FiPhone size={12} className="text-primary" />
+              +880 1234-567890
+            </span>
+            <span className="flex items-center gap-1.5">
+              <FiMapPin size={12} className="text-primary" />
+              Dhaka, Bangladesh
+            </span>
+          </div>
+          <div className="flex items-center gap-1 mx-auto sm:mx-0">
+            <span className="text-secondary font-medium">🔥</span>
+            <span>Free shipping on orders over <strong className="text-white">৳5,000</strong></span>
+          </div>
+          <div className="hidden sm:flex items-center gap-4">
+            <Link href="/order-tracking" className="hover:text-white transition">Track Order</Link>
+            <Link href="/faq" className="hover:text-white transition">Help</Link>
           </div>
         </div>
       </div>
 
       {/* Main Header */}
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-4">
-        {/* Mobile Menu Button */}
-        <button
-          className="lg:hidden text-2xl text-gray-dark"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <FiX /> : <FiMenu />}
-        </button>
+      <div className={`bg-white border-b border-gray transition-all duration-300 ${scrolled ? "py-2" : "py-3"}`}>
+        <div className="container mx-auto px-4 flex items-center justify-between gap-6">
+          <button
+            className="lg:hidden text-2xl text-foreground hover:text-primary transition"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle menu"
+          >
+            {menuOpen ? <FiX /> : <FiMenu />}
+          </button>
 
-        {/* Logo */}
-        <Link href="/" className="flex-shrink-0">
-          <Image src="/Vector-white.png" alt="EezzyMart" width={160} height={40} className="h-10 w-auto invert" priority />
-        </Link>
-
-        {/* Search Bar - Desktop */}
-        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xl">
-          <div className="relative w-full">
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full border border-gray rounded-full py-2.5 px-5 pr-12 focus:outline-none focus:border-primary transition"
+          <Link href="/" className="flex-shrink-0">
+            <Image
+              src="/Vector-white.png"
+              alt="EezzyMart"
+              width={170}
+              height={44}
+              className={`w-auto invert transition-all duration-300 ${scrolled ? "h-8" : "h-10"}`}
+              priority
             />
-            <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-dark hover:text-primary transition">
+          </Link>
+
+          {/* Search Bar */}
+          <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-2xl">
+            <div className="relative w-full">
+              <input
+                type="text"
+                placeholder="Search for products, brands and more..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full border-2 border-gray rounded-full py-2.5 px-6 pr-14 focus:outline-none focus:border-primary bg-gray-light/50 focus:bg-white transition-all text-sm placeholder:text-gray-dark/60"
+              />
+              <button
+                type="submit"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-primary hover:bg-primary-dark text-white w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-sm"
+              >
+                <FiSearch size={16} />
+              </button>
+            </div>
+          </form>
+
+          {/* Right Icons */}
+          <div className="flex items-center gap-2">
+            <button
+              className="md:hidden w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-light transition"
+              onClick={() => setSearchOpen(!searchOpen)}
+              aria-label="Search"
+            >
               <FiSearch size={20} />
             </button>
+            <Link href="/dashboard/login" className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-light transition text-sm text-gray-dark">
+              <FiUser size={18} />
+              <span className="hidden lg:inline">Account</span>
+            </Link>
+            <Link href="/cart" className="relative flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-light transition group">
+              <div className="relative">
+                <FiShoppingCart size={20} className="text-foreground group-hover:text-primary transition" />
+                {totalItems > 0 && (
+                  <span className="absolute -top-2 -right-2.5 bg-primary text-white text-[10px] font-bold min-w-[18px] h-[18px] rounded-full flex items-center justify-center px-1 animate-fade-in shadow-sm">
+                    {totalItems}
+                  </span>
+                )}
+              </div>
+              <span className="hidden lg:inline text-sm text-gray-dark">Cart</span>
+            </Link>
           </div>
-        </form>
-
-        {/* Right Icons */}
-        <div className="flex items-center gap-4">
-          <button className="md:hidden text-xl text-gray-dark" onClick={() => setSearchOpen(!searchOpen)}>
-            <FiSearch />
-          </button>
-          <Link href="/cart" className="relative text-xl text-gray-dark hover:text-primary transition">
-            <FiShoppingCart />
-            {totalItems > 0 && (
-              <span className="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
-                {totalItems}
-              </span>
-            )}
-          </Link>
         </div>
       </div>
 
       {/* Mobile Search */}
       {searchOpen && (
-        <div className="md:hidden px-4 pb-3">
+        <div className="md:hidden bg-white border-b border-gray px-4 py-3 animate-fade-in">
           <form onSubmit={handleSearch} className="relative">
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full border border-gray rounded-full py-2.5 px-5 pr-12 focus:outline-none focus:border-primary"
-            />
-            <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-dark">
-              <FiSearch size={20} />
+            <input type="text" placeholder="Search products..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full border-2 border-gray rounded-full py-2.5 px-5 pr-12 focus:outline-none focus:border-primary text-sm" autoFocus />
+            <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center">
+              <FiSearch size={16} />
             </button>
           </form>
         </div>
       )}
 
       {/* Navigation Bar */}
-      <nav className="bg-dark text-white">
+      <nav className="bg-dark text-white hidden lg:block">
         <div className="container mx-auto px-4 flex items-center">
-          {/* Category Mega Menu */}
           <div className="relative" ref={megaMenuRef}>
             <button
               onClick={() => setMegaMenuOpen(!megaMenuOpen)}
-              className="flex items-center gap-2 bg-primary px-5 py-3 font-semibold hover:bg-primary-dark transition text-sm"
+              className="flex items-center gap-2 bg-gradient-to-r from-primary to-primary-dark px-6 py-3.5 font-semibold text-sm hover:from-primary-dark hover:to-primary transition-all"
             >
-              <FiMenu />
+              <FiMenu size={16} />
               All Categories
-              <FiChevronDown className={`transition-transform ${megaMenuOpen ? "rotate-180" : ""}`} />
+              <FiChevronDown size={14} className={`transition-transform duration-300 ${megaMenuOpen ? "rotate-180" : ""}`} />
             </button>
 
             {megaMenuOpen && (
-              <div className="absolute top-full left-0 bg-white text-foreground shadow-xl rounded-b-lg min-w-[280px] z-50 border border-gray">
+              <div className="absolute top-full left-0 bg-white text-foreground rounded-b-xl shadow-2xl min-w-[300px] z-50 border border-gray/50 animate-fade-in overflow-hidden">
                 {parentCategories.length > 0 ? (
                   parentCategories.map((cat) => {
                     const children = getChildren(cat._id);
                     return (
-                      <div key={cat._id} className="group relative">
+                      <div key={cat._id} className="group/cat relative">
                         <Link
                           href={`/shop?category=${cat.slug}`}
-                          className="flex items-center gap-3 px-4 py-3 hover:bg-gray-light hover:text-primary transition border-b border-gray"
+                          className="flex items-center gap-3 px-5 py-3.5 hover:bg-primary/5 hover:text-primary transition border-b border-gray/30 last:border-0"
                           onClick={() => setMegaMenuOpen(false)}
                         >
-                          {cat.image && (
-                            <Image src={cat.image} alt={cat.name} width={28} height={28} className="rounded" />
+                          {cat.image ? (
+                            <div className="w-9 h-9 rounded-lg overflow-hidden bg-gray-light flex-shrink-0">
+                              <Image src={cat.image} alt={cat.name} width={36} height={36} className="w-full h-full object-cover" />
+                            </div>
+                          ) : (
+                            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10 flex-shrink-0" />
                           )}
-                          <span className="flex-1 text-sm">{cat.name}</span>
-                          {children.length > 0 && <FiChevronDown className="-rotate-90 text-xs" />}
+                          <span className="flex-1 text-sm font-medium">{cat.name}</span>
+                          {children.length > 0 && <FiChevronRight size={14} className="text-gray-dark group-hover/cat:text-primary" />}
                         </Link>
                         {children.length > 0 && (
-                          <div className="hidden group-hover:block absolute left-full top-0 bg-white shadow-xl rounded-r-lg min-w-[220px] border border-gray">
+                          <div className="hidden group-hover/cat:block absolute left-full top-0 bg-white shadow-2xl rounded-r-xl min-w-[240px] border border-gray/50 overflow-hidden">
+                            <div className="px-5 py-3 bg-gray-light/80 border-b border-gray/30">
+                              <span className="text-xs font-semibold text-primary uppercase tracking-wider">{cat.name}</span>
+                            </div>
                             {children.map((child) => (
-                              <Link
-                                key={child._id}
-                                href={`/shop?category=${child.slug}`}
-                                className="block px-4 py-2.5 text-sm hover:bg-gray-light hover:text-primary transition border-b border-gray"
-                                onClick={() => setMegaMenuOpen(false)}
-                              >
+                              <Link key={child._id} href={`/shop?category=${child.slug}`} className="block px-5 py-2.5 text-sm hover:bg-primary/5 hover:text-primary transition border-b border-gray/20 last:border-0" onClick={() => setMegaMenuOpen(false)}>
                                 {child.name}
                               </Link>
                             ))}
@@ -178,49 +232,78 @@ export default function Header() {
                     );
                   })
                 ) : (
-                  <div className="px-4 py-6 text-center text-gray-dark text-sm">No categories yet</div>
+                  <div className="px-5 py-8 text-center text-gray-dark text-sm">No categories yet</div>
                 )}
               </div>
             )}
           </div>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden lg:flex items-center gap-6 ml-8 text-sm">
-            <Link href="/" className="py-3 hover:text-secondary transition">Home</Link>
-            <Link href="/shop" className="py-3 hover:text-secondary transition">Shop</Link>
-            <Link href="/new-arrivals" className="py-3 hover:text-secondary transition">New Arrivals</Link>
-            <Link href="/blog" className="py-3 hover:text-secondary transition">Blog</Link>
-            <Link href="/about" className="py-3 hover:text-secondary transition">About</Link>
-            <Link href="/contact" className="py-3 hover:text-secondary transition">Contact</Link>
+          <div className="flex items-center gap-1 ml-6">
+            {navLinks.map((link) => (
+              <Link key={link.href} href={link.href}
+                className={`relative px-4 py-3.5 text-sm font-medium transition-colors hover:text-secondary ${
+                  pathname === link.href ? "text-secondary" : "text-white/90"
+                }`}
+              >
+                {link.label}
+                {pathname === link.href && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-secondary rounded-full" />}
+              </Link>
+            ))}
+          </div>
+
+          <div className="ml-auto flex items-center gap-4 text-sm">
+            <Link href="/order-tracking" className="text-white/70 hover:text-secondary transition flex items-center gap-1.5">
+              <FiMapPin size={14} /> Track Order
+            </Link>
           </div>
         </div>
       </nav>
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="lg:hidden bg-white border-t border-gray shadow-lg">
-          <div className="container mx-auto px-4 py-4 flex flex-col gap-2">
-            <Link href="/" className="py-2 border-b border-gray text-sm" onClick={() => setMenuOpen(false)}>Home</Link>
-            <Link href="/shop" className="py-2 border-b border-gray text-sm" onClick={() => setMenuOpen(false)}>Shop</Link>
-            <Link href="/new-arrivals" className="py-2 border-b border-gray text-sm" onClick={() => setMenuOpen(false)}>New Arrivals</Link>
-            <Link href="/blog" className="py-2 border-b border-gray text-sm" onClick={() => setMenuOpen(false)}>Blog</Link>
-            <Link href="/about" className="py-2 border-b border-gray text-sm" onClick={() => setMenuOpen(false)}>About</Link>
-            <Link href="/contact" className="py-2 border-b border-gray text-sm" onClick={() => setMenuOpen(false)}>Contact</Link>
-            <Link href="/order-tracking" className="py-2 border-b border-gray text-sm" onClick={() => setMenuOpen(false)}>Track Order</Link>
-
+        <div className="lg:hidden fixed inset-0 top-0 z-[60] animate-fade-in">
+          <div className="absolute inset-0 bg-black/60" onClick={() => setMenuOpen(false)} />
+          <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl overflow-y-auto animate-slide-in-right">
+            <div className="flex items-center justify-between p-4 border-b border-gray bg-gray-light">
+              <Image src="/Vector-white.png" alt="EezzyMart" width={120} height={32} className="h-7 w-auto invert" />
+              <button onClick={() => setMenuOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray transition"><FiX size={20} /></button>
+            </div>
+            <div className="p-4 bg-gradient-to-r from-primary to-primary-dark text-white">
+              <Link href="/dashboard/login" onClick={() => setMenuOpen(false)} className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center"><FiUser size={18} /></div>
+                <div>
+                  <p className="font-medium text-sm">Welcome!</p>
+                  <p className="text-xs text-white/70">Login to your account</p>
+                </div>
+              </Link>
+            </div>
+            <div className="py-2">
+              {navLinks.map((link) => (
+                <Link key={link.href} href={link.href}
+                  className={`flex items-center justify-between px-5 py-3 text-sm font-medium border-b border-gray/30 transition ${
+                    pathname === link.href ? "text-primary bg-primary/5" : "hover:text-primary hover:bg-gray-light"
+                  }`} onClick={() => setMenuOpen(false)}>
+                  {link.label}
+                  <FiChevronRight size={14} className="text-gray-dark" />
+                </Link>
+              ))}
+              <Link href="/order-tracking" className="flex items-center justify-between px-5 py-3 text-sm font-medium border-b border-gray/30 hover:text-primary hover:bg-gray-light transition" onClick={() => setMenuOpen(false)}>
+                Track Order <FiChevronRight size={14} className="text-gray-dark" />
+              </Link>
+            </div>
             {parentCategories.length > 0 && (
-              <div className="mt-2">
-                <p className="font-semibold text-sm text-primary mb-2">Categories</p>
-                {parentCategories.map((cat) => (
-                  <Link
-                    key={cat._id}
-                    href={`/shop?category=${cat.slug}`}
-                    className="block py-1.5 text-sm text-gray-dark hover:text-primary"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
+              <div className="px-5 py-4">
+                <p className="text-xs font-bold text-gray-dark uppercase tracking-wider mb-3">Categories</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {parentCategories.map((cat) => (
+                    <Link key={cat._id} href={`/shop?category=${cat.slug}`}
+                      className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-gray-light hover:bg-primary/10 hover:text-primary transition text-sm"
+                      onClick={() => setMenuOpen(false)}>
+                      {cat.image && <Image src={cat.image} alt={cat.name} width={24} height={24} className="w-6 h-6 rounded object-cover" />}
+                      <span className="truncate">{cat.name}</span>
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
           </div>
