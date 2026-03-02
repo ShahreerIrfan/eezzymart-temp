@@ -76,25 +76,31 @@ export default function Header() {
   return (
     <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "shadow-lg" : ""}`}>
       {/* Top Bar */}
-      <div className="bg-dark text-white/80 text-xs">
+      <div className="bg-gradient-to-r from-[#0a0f1c] via-[#1a1040] to-[#0a0f1c] text-white/80 text-xs overflow-hidden">
         <div className="container mx-auto px-4 flex justify-between items-center h-9">
           <div className="hidden sm:flex items-center gap-4">
-            <span className="flex items-center gap-1.5">
-              <FiPhone size={12} className="text-primary" />
+            <span className="flex items-center gap-1.5 hover:text-white transition-colors">
+              <FiPhone size={12} className="text-[#ff165d]" />
               +880 1234-567890
             </span>
-            <span className="flex items-center gap-1.5">
-              <FiMapPin size={12} className="text-primary" />
+            <span className="flex items-center gap-1.5 hover:text-white transition-colors">
+              <FiMapPin size={12} className="text-[#ff9a00]" />
               Mohakhali DOHS, Dhaka
             </span>
           </div>
-          <div className="flex items-center gap-1 mx-auto sm:mx-0">
-            <span className="text-secondary font-medium">🔥</span>
+          <div className="flex items-center gap-1 mx-auto sm:mx-0 whitespace-nowrap">
+            <span className="text-[#ff9a00] font-medium">🔥</span>
             <span>Free shipping on orders over <strong className="text-white">৳5,000</strong></span>
+            <span className="mx-3 text-white/20">|</span>
+            <span>✨ New arrivals every week</span>
+            <span className="mx-3 text-white/20 hidden sm:inline">|</span>
+            <span className="hidden sm:inline">🎁 Exclusive deals for members</span>
           </div>
           <div className="hidden sm:flex items-center gap-4">
-            <Link href="/order-tracking" className="hover:text-white transition">Track Order</Link>
-            <Link href="/faq" className="hover:text-white transition">Help</Link>
+            <Link href="/order-tracking" className="hover:text-white transition-colors flex items-center gap-1">
+              <FiMapPin size={11} /> Track Order
+            </Link>
+            <Link href="/faq" className="hover:text-white transition-colors">Help</Link>
           </div>
         </div>
       </div>
@@ -112,7 +118,7 @@ export default function Header() {
 
           <Link href="/" className="flex-shrink-0">
             <Image
-              src="/Vector-white-trimmed version.png"
+              src="/logo-color-trimmed.png"
               alt="EezzyMart"
               width={200}
               height={56}
@@ -123,17 +129,17 @@ export default function Header() {
 
           {/* Search Bar */}
           <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-2xl">
-            <div className="relative w-full">
+            <div className="relative w-full group">
               <input
                 type="text"
                 placeholder="Search for products, brands and more..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full border-2 border-gray rounded-full py-2.5 px-6 pr-14 focus:outline-none focus:border-primary bg-gray-light/50 focus:bg-white transition-all text-sm placeholder:text-gray-dark/60"
+                className="w-full border-2 border-gray hover:border-[#ff165d]/30 rounded-full py-2.5 px-6 pr-14 focus:outline-none focus:border-[#ff165d] focus:shadow-[0_0_0_3px_rgba(255,22,93,0.1)] bg-gray-light/50 focus:bg-white transition-all text-sm placeholder:text-gray-dark/60"
               />
               <button
                 type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-primary hover:bg-primary-dark text-white w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-sm"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-gradient-to-r from-[#ff165d] to-[#ff4d82] hover:from-[#e01050] hover:to-[#ff165d] text-white w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-sm hover:shadow-md hover:shadow-[#ff165d]/20"
               >
                 <FiSearch size={16} />
               </button>
@@ -155,14 +161,14 @@ export default function Header() {
             </Link>
             <button onClick={openDrawer} className="relative flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-light transition group">
               <div className="relative">
-                <FiShoppingCart size={20} className="text-foreground group-hover:text-primary transition" />
+                <FiShoppingCart size={20} className="text-foreground group-hover:text-[#ff165d] transition-colors" />
                 {totalItems > 0 && (
-                  <span className="absolute -top-2 -right-2.5 bg-primary text-white text-[10px] font-bold min-w-[18px] h-[18px] rounded-full flex items-center justify-center px-1 animate-fade-in shadow-sm">
+                  <span className="absolute -top-2 -right-2.5 bg-gradient-to-r from-[#ff165d] to-[#ff4d82] text-white text-[10px] font-bold min-w-[18px] h-[18px] rounded-full flex items-center justify-center px-1 shadow-lg shadow-[#ff165d]/30 animate-scale-in">
                     {totalItems}
                   </span>
                 )}
               </div>
-              <span className="hidden lg:inline text-sm text-gray-dark">Cart</span>
+              <span className="hidden lg:inline text-sm text-gray-dark group-hover:text-[#ff165d] transition-colors">Cart</span>
             </button>
           </div>
         </div>
@@ -241,13 +247,12 @@ export default function Header() {
           <div className="flex items-center gap-1 ml-6">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href}
-                className={`relative px-4 py-3.5 text-sm transition-colors hover:text-white/80 ${
-                  pathname === link.href ? "text-white font-bold" : "text-white font-semibold"
+                className={`relative px-4 py-3.5 text-sm transition-all duration-300 hover:bg-white/10 rounded-t-lg ${
+                  pathname === link.href ? "text-white font-bold bg-white/10" : "text-white/90 font-semibold hover:text-white"
                 }`}
-                style={{ fontWeight: 600 }}
               >
                 {link.label}
-                {pathname === link.href && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-white rounded-full" />}
+                {pathname === link.href && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-white rounded-full shadow-[0_0_8px_rgba(255,255,255,0.6)]" />}
               </Link>
             ))}
           </div>
@@ -266,7 +271,7 @@ export default function Header() {
           <div className="absolute inset-0 bg-black/60" onClick={() => setMenuOpen(false)} />
           <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl overflow-y-auto animate-slide-in-right">
             <div className="flex items-center justify-between p-4 border-b border-gray bg-gray-light">
-              <Image src="/Vector-white-trimmed version.png" alt="EezzyMart" width={140} height={36} className="h-8 w-auto" />
+              <Image src="/logo-color-trimmed.png" alt="EezzyMart" width={140} height={36} className="h-8 w-auto" />
               <button onClick={() => setMenuOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray transition"><FiX size={20} /></button>
             </div>
             <div className="p-4 bg-gradient-to-r from-primary to-primary-dark text-white">

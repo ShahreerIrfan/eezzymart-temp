@@ -119,15 +119,17 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       <div className="bg-white border-b border-gray-100">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center gap-2 text-sm text-gray-400">
-            <Link href="/" className="hover:text-[#ff165d] transition">Home</Link>
+            <Link href="/" className="hover:text-[#ff165d] transition-colors">Home</Link>
             <FiChevronRight size={14} />
-            <Link href="/shop" className="hover:text-[#ff165d] transition">Shop</Link>
+            <Link href="/shop" className="hover:text-[#ff165d] transition-colors">Shop</Link>
             {product.category && (
               <>
                 <FiChevronRight size={14} />
-                <span className="text-gray-600">{product.category.name}</span>
+                <Link href={`/shop?category=${product.category.slug}`} className="hover:text-[#ff165d] transition-colors">{product.category.name}</Link>
               </>
             )}
+            <FiChevronRight size={14} />
+            <span className="text-gray-600 truncate max-w-[200px]">{product.name}</span>
           </div>
         </div>
       </div>
@@ -312,11 +314,11 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             {/* Features */}
             <div className="grid grid-cols-3 gap-3">
               {[
-                { icon: FiTruck, label: "Free Shipping", desc: "Over ৳5,000", color: "text-blue-500", bg: "bg-blue-50" },
-                { icon: FiShield, label: "Secure", desc: "100% Safe", color: "text-emerald-500", bg: "bg-emerald-50" },
-                { icon: FiRefreshCw, label: "Returns", desc: "7-Day Easy", color: "text-violet-500", bg: "bg-violet-50" },
+                { icon: FiTruck, label: "Free Shipping", desc: "Over ৳5,000", color: "text-blue-500", bg: "bg-gradient-to-br from-blue-50 to-cyan-50", border: "border-blue-100" },
+                { icon: FiShield, label: "Secure", desc: "100% Safe", color: "text-emerald-500", bg: "bg-gradient-to-br from-emerald-50 to-teal-50", border: "border-emerald-100" },
+                { icon: FiRefreshCw, label: "Returns", desc: "7-Day Easy", color: "text-violet-500", bg: "bg-gradient-to-br from-violet-50 to-purple-50", border: "border-violet-100" },
               ].map((f, i) => (
-                <div key={i} className={`${f.bg} rounded-xl p-3 text-center`}>
+                <div key={i} className={`${f.bg} rounded-xl p-3 text-center border ${f.border} hover:shadow-md transition-all duration-300 hover:-translate-y-0.5`}>
                   <f.icon size={20} className={`${f.color} mx-auto mb-1.5`} />
                   <p className="text-xs font-semibold text-gray-800">{f.label}</p>
                   <p className="text-xs text-gray-500">{f.desc}</p>
@@ -328,7 +330,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
         {/* Tabs */}
         <div className="mt-12 md:mt-16">
-          <div className="flex gap-1 border-b border-gray-200 mb-8">
+          <div className="flex gap-1 border-b border-gray-200 mb-8 overflow-x-auto">
             {[
               { id: "description", label: "Description" },
               { id: "info", label: "Additional Info" },
@@ -337,10 +339,10 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-6 py-3 text-sm font-semibold transition-all relative ${
+                className={`px-6 py-3.5 text-sm font-semibold transition-all relative whitespace-nowrap ${
                   activeTab === tab.id
                     ? "text-[#ff165d]"
-                    : "text-gray-500 hover:text-gray-700"
+                    : "text-gray-400 hover:text-gray-700"
                 }`}
               >
                 {tab.label}
@@ -351,7 +353,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             ))}
           </div>
 
-          <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-2xl p-6 md:p-8 shadow-soft border border-gray-100">
             {activeTab === "description" && product.description && (
               <div className="text-gray-600 leading-relaxed whitespace-pre-line max-w-4xl">
                 {product.description}

@@ -65,7 +65,7 @@ export default function Testimonials() {
           {testimonials.map((t, index) => (
             <div
               key={index}
-              className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all duration-500 group"
+              className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all duration-500 group hover:-translate-y-1"
             >
               {/* Quote Mark */}
               <div className="text-4xl text-[#ff165d]/30 font-serif mb-3">&ldquo;</div>

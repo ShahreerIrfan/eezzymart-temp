@@ -11,6 +11,13 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+
+# Accept build-time environment variables for Next.js build
+ARG MONGODB_URI
+ARG JWT_SECRET
+ENV MONGODB_URI=${MONGODB_URI}
+ENV JWT_SECRET=${JWT_SECRET}
+
 RUN npm run build
 
 # Stage 3: Production
