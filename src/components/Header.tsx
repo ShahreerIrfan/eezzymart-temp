@@ -25,7 +25,7 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  const { totalItems } = useCart();
+  const { totalItems, openDrawer } = useCart();
   const megaMenuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
@@ -85,7 +85,7 @@ export default function Header() {
             </span>
             <span className="flex items-center gap-1.5">
               <FiMapPin size={12} className="text-primary" />
-              Dhaka, Bangladesh
+              Mohakhali DOHS, Dhaka
             </span>
           </div>
           <div className="flex items-center gap-1 mx-auto sm:mx-0">
@@ -112,11 +112,11 @@ export default function Header() {
 
           <Link href="/" className="flex-shrink-0">
             <Image
-              src="/Vector-white.png"
+              src="/Vector-white-trimmed version.png"
               alt="EezzyMart"
-              width={170}
-              height={44}
-              className={`w-auto invert transition-all duration-300 ${scrolled ? "h-8" : "h-10"}`}
+              width={200}
+              height={56}
+              className={`w-auto transition-all duration-300 ${scrolled ? "h-10" : "h-14"}`}
               priority
             />
           </Link>
@@ -153,7 +153,7 @@ export default function Header() {
               <FiUser size={18} />
               <span className="hidden lg:inline">Account</span>
             </Link>
-            <Link href="/cart" className="relative flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-light transition group">
+            <button onClick={openDrawer} className="relative flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-light transition group">
               <div className="relative">
                 <FiShoppingCart size={20} className="text-foreground group-hover:text-primary transition" />
                 {totalItems > 0 && (
@@ -163,7 +163,7 @@ export default function Header() {
                 )}
               </div>
               <span className="hidden lg:inline text-sm text-gray-dark">Cart</span>
-            </Link>
+            </button>
           </div>
         </div>
       </div>
@@ -182,12 +182,12 @@ export default function Header() {
       )}
 
       {/* Navigation Bar */}
-      <nav className="bg-dark text-white hidden lg:block">
+      <nav className="bg-gradient-to-r from-[#ff165d] to-[#ff9a00] text-white hidden lg:block">
         <div className="container mx-auto px-4 flex items-center">
           <div className="relative" ref={megaMenuRef}>
             <button
               onClick={() => setMegaMenuOpen(!megaMenuOpen)}
-              className="flex items-center gap-2 bg-gradient-to-r from-primary to-primary-dark px-6 py-3.5 font-semibold text-sm hover:from-primary-dark hover:to-primary transition-all"
+              className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-6 py-3.5 font-semibold text-sm hover:bg-white/30 transition-all"
             >
               <FiMenu size={16} />
               All Categories
@@ -241,18 +241,19 @@ export default function Header() {
           <div className="flex items-center gap-1 ml-6">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href}
-                className={`relative px-4 py-3.5 text-sm font-medium transition-colors hover:text-secondary ${
-                  pathname === link.href ? "text-secondary" : "text-white/90"
+                className={`relative px-4 py-3.5 text-sm transition-colors hover:text-white/80 ${
+                  pathname === link.href ? "text-white font-bold" : "text-white font-semibold"
                 }`}
+                style={{ fontWeight: 600 }}
               >
                 {link.label}
-                {pathname === link.href && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-secondary rounded-full" />}
+                {pathname === link.href && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-white rounded-full" />}
               </Link>
             ))}
           </div>
 
           <div className="ml-auto flex items-center gap-4 text-sm">
-            <Link href="/order-tracking" className="text-white/70 hover:text-secondary transition flex items-center gap-1.5">
+            <Link href="/order-tracking" className="text-white/90 hover:text-white transition flex items-center gap-1.5" style={{ fontWeight: 600 }}>
               <FiMapPin size={14} /> Track Order
             </Link>
           </div>
@@ -265,7 +266,7 @@ export default function Header() {
           <div className="absolute inset-0 bg-black/60" onClick={() => setMenuOpen(false)} />
           <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl overflow-y-auto animate-slide-in-right">
             <div className="flex items-center justify-between p-4 border-b border-gray bg-gray-light">
-              <Image src="/Vector-white.png" alt="EezzyMart" width={120} height={32} className="h-7 w-auto invert" />
+              <Image src="/Vector-white-trimmed version.png" alt="EezzyMart" width={140} height={36} className="h-8 w-auto" />
               <button onClick={() => setMenuOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray transition"><FiX size={20} /></button>
             </div>
             <div className="p-4 bg-gradient-to-r from-primary to-primary-dark text-white">

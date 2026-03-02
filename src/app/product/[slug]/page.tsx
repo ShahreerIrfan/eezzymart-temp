@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState, use, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { FiMinus, FiPlus, FiShoppingCart, FiHeart, FiShare2, FiStar, FiChevronRight, FiTruck, FiShield, FiRefreshCw, FiCheck } from "react-icons/fi";
+import { FiMinus, FiPlus, FiShoppingCart, FiHeart, FiShare2, FiStar, FiChevronRight, FiTruck, FiShield, FiRefreshCw, FiCheck, FiZoomIn } from "react-icons/fi";
 
 interface Product {
   _id: string;
@@ -31,7 +31,18 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
   const [addedToCart, setAddedToCart] = useState(false);
+  const [isZooming, setIsZooming] = useState(false);
+  const [zoomPosition, setZoomPosition] = useState({ x: 50, y: 50 });
+  const imageContainerRef = useRef<HTMLDivElement>(null);
   const { addToCart } = useCart();
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!imageContainerRef.current) return;
+    const rect = imageContainerRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setZoomPosition({ x, y });
+  }, []);
 
   useEffect(() => {
     fetch(`/api/products/${slug}`)
@@ -125,16 +136,40 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
         <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
           {/* Images */}
           <div className="space-y-4">
-            <div className="relative aspect-square rounded-2xl overflow-hidden bg-white shadow-sm border border-gray-100">
+            <div
+              ref={imageContainerRef}
+              className="relative aspect-square rounded-2xl overflow-hidden bg-white shadow-sm border border-gray-100 cursor-crosshair group/zoom"
+              onMouseEnter={() => setIsZooming(true)}
+              onMouseLeave={() => setIsZooming(false)}
+              onMouseMove={handleMouseMove}
+            >
               {product.images?.[selectedImage] ? (
-                <Image
-                  src={product.images[selectedImage]}
-                  alt={product.name}
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                />
+                <>
+                  <Image
+                    src={product.images[selectedImage]}
+                    alt={product.name}
+                    fill
+                    className="object-cover"
+                    priority
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                  />
+                  {/* Zoom overlay */}
+                  {isZooming && (
+                    <div
+                      className="absolute inset-0 z-10"
+                      style={{
+                        backgroundImage: `url(${product.images[selectedImage]})`,
+                        backgroundSize: "250%",
+                        backgroundPosition: `${zoomPosition.x}% ${zoomPosition.y}%`,
+                        backgroundRepeat: "no-repeat",
+                      }}
+                    />
+                  )}
+                  {/* Magnifying glass icon hint */}
+                  <div className={`absolute bottom-4 right-4 z-20 bg-white/90 backdrop-blur-sm rounded-full p-2.5 shadow-lg transition-opacity duration-300 ${isZooming ? "opacity-0" : "opacity-100"}`}>
+                    <FiZoomIn size={20} className="text-gray-600" />
+                  </div>
+                </>
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-gray-300">
                   <FiShoppingCart size={48} />

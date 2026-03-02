@@ -30,8 +30,8 @@ export default function ContactPage() {
             {/* Contact Info */}
             <div className="space-y-6">
               {[
-                { icon: FiMapPin, title: "Address", info: "123 Commerce Street, Business District, BD 1000" },
-                { icon: FiPhone, title: "Phone", info: "+1 (234) 567-890" },
+                { icon: FiMapPin, title: "Address", info: "3/A 3/B, House - Prantik, Road-29, Mohakhali DOHS, Dhaka" },
+                { icon: FiPhone, title: "Phone", info: "+880 1234-567890" },
                 { icon: FiMail, title: "Email", info: "support@eezzymart.com" },
                 { icon: FiClock, title: "Business Hours", info: "Mon - Fri: 9AM - 6PM\nSat - Sun: 10AM - 4PM" },
               ].map((item, i) => (

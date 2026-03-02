@@ -19,12 +19,16 @@ interface CartContextType {
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
+  isDrawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem("eezzymart_cart");
@@ -41,6 +45,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("eezzymart_cart", JSON.stringify(items));
   }, [items]);
 
+  const openDrawer = () => setIsDrawerOpen(true);
+  const closeDrawer = () => setIsDrawerOpen(false);
+
   const addToCart = (item: CartItem) => {
     setItems((prev) => {
       const existing = prev.find((i) => i._id === item._id);
@@ -53,6 +60,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return [...prev, item];
     });
+    setIsDrawerOpen(true);
   };
 
   const removeFromCart = (id: string) => {
@@ -76,7 +84,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice }}
+      value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice, isDrawerOpen, openDrawer, closeDrawer }}
     >
       {children}
     </CartContext.Provider>

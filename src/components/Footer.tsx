@@ -22,9 +22,11 @@ const infoLinks = [
 
 const policyLinks = [
   { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Return Policy", href: "/return-policy" },
-  { label: "Terms & Conditions", href: "/terms-and-conditions" },
-  { label: "Shipping Policy", href: "/shipping-policy" },
+  { label: "Return & Refund Policy", href: "/return-policy" },
+  { label: "Buyer Policy", href: "/buyer-policy" },
+  { label: "Seller Policy", href: "/seller-policy" },
+  { label: "Third-Party Policy", href: "/third-party-policy" },
+  { label: "Virtual Shop Policy", href: "/virtual-shop-policy" },
 ];
 
 export default function Footer() {
@@ -47,7 +49,7 @@ export default function Footer() {
           {/* Brand Column */}
           <div className="lg:col-span-2">
             <Link href="/" className="inline-block mb-5">
-              <Image src="/Vector-white.png" alt="EezzyMart" width={160} height={40} className="h-10 w-auto" />
+              <Image src="/Vector-white-trimmed version.png" alt="EezzyMart" width={180} height={50} className="h-12 w-auto" />
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed mb-6 max-w-sm">
               Your one-stop online shop for electronics, fashion, home essentials, beauty products, and more. Shop with confidence and enjoy fast delivery across Bangladesh.
@@ -71,7 +73,7 @@ export default function Footer() {
                 <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center">
                   <FiMapPin size={16} className="text-emerald-400" />
                 </div>
-                Dhaka, Bangladesh
+                3/A 3/B, House - Prantik, Road-29, Mohakhali DOHS, Dhaka
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center">
