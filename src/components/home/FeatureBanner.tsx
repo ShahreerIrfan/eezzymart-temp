@@ -50,10 +50,7 @@ export default function FeatureBanner() {
               <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-sm`} />
 
               <div className={`w-14 h-14 md:w-16 md:h-16 ${feature.bg} rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-500`}>
-                <div className={`bg-gradient-to-br ${feature.gradient} bg-clip-text`}>
-                  <feature.icon size={28} className={`text-transparent bg-gradient-to-br ${feature.gradient}`} style={{ stroke: 'url(#gradient)' }} />
-                  <feature.icon size={28} className="text-gray-700" />
-                </div>
+                <feature.icon size={28} className="text-gray-700" />
               </div>
 
               <h3 className="font-bold text-sm md:text-base text-gray-800 mb-1">
